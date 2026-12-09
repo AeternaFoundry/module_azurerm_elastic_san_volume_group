@@ -29,5 +29,15 @@ resource "azurerm_elastic_san_volume_group" "elastic_san_volume_groups" {
       subnet_id = network_rule.value.subnet_id
     }
   }
+
+  dynamic "timeouts" {
+    for_each = each.value.timeouts != null ? [each.value.timeouts] : []
+    content {
+      create = timeouts.value.create
+      delete = timeouts.value.delete
+      read   = timeouts.value.read
+      update = timeouts.value.update
+    }
+  }
 }
 
