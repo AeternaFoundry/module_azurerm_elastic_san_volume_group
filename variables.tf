@@ -69,7 +69,23 @@ EOT
         v.encryption_type == null || (contains(["EncryptionAtRestWithCustomerManagedKey", "EncryptionAtRestWithPlatformKey"], v.encryption_type))
       )
     ])
-    error_message = "must be one of: EncryptionAtRestWithCustomerManagedKey, EncryptionAtRestWithPlatformKey"
+    error_message = "must be one of: \"EncryptionAtRestWithCustomerManagedKey\", \"EncryptionAtRestWithPlatformKey\""
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.elastic_san_volume_groups : (
+        v.encryption == null || (v.encryption.user_assigned_identity_id == null || (can(regex("^(/[^/]+/[^/]+)+$", v.encryption.user_assigned_identity_id))))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.elastic_san_volume_groups : (
+        v.network_rule == null || alltrue([for item in v.network_rule : (can(regex("^(/[^/]+/[^/]+)+$", item.subnet_id)))])
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
   }
   validation {
     condition = alltrue([
@@ -77,7 +93,7 @@ EOT
         v.network_rule == null || alltrue([for item in v.network_rule : (item.action == null || (contains(["Allow"], item.action)))])
       )
     ])
-    error_message = "must be one of: Allow"
+    error_message = "must be one of: \"Allow\""
   }
   validation {
     condition = alltrue([
@@ -85,7 +101,7 @@ EOT
         v.protocol_type == null || (contains(["Iscsi"], v.protocol_type))
       )
     ])
-    error_message = "must be one of: Iscsi"
+    error_message = "must be one of: \"Iscsi\""
   }
   validation {
     condition = alltrue([
@@ -93,8 +109,16 @@ EOT
         v.identity == null || (contains(["UserAssigned", "SystemAssigned"], v.identity.type))
       )
     ])
-    error_message = "must be one of: UserAssigned, SystemAssigned"
+    error_message = "must be one of: \"UserAssigned\", \"SystemAssigned\""
   }
-  # Note: 11 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  validation {
+    condition = alltrue([
+      for k, v in var.elastic_san_volume_groups : (
+        v.identity == null || (v.identity.identity_ids == null || (alltrue([for x in v.identity.identity_ids : can(regex("^(/[^/]+/[^/]+)+$", x))])))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  # Note: 5 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
